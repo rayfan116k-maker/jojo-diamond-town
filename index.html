@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JOJO 杜王町・手機測試版</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#121827;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;touch-action:none}
+button{font:inherit;touch-action:manipulation}
+#selectScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 20%,#4b4770,#171c2c 65%)}
+.panel{width:min(560px,100%);max-height:94%;overflow:auto;background:#171d2bea;border:1px solid #7d86a5;border-radius:20px;padding:20px;box-shadow:0 18px 55px #0009}
+h1{font-size:26px;margin:0 0 5px}.sub{color:#cbd1df;font-size:14px;margin:0 0 15px}
+#roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.char{display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border-radius:12px;border:2px solid #59627b;background:#29334a;color:white;min-height:62px}
+.char.selected{border-color:#ffe36b;background:#514a37;box-shadow:0 0 0 2px #ffe36b44}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#151827;flex:none}
+.char small{display:block;color:#c6cde0;font-size:11px;margin-top:3px}
+#enter{width:100%;padding:15px;margin-top:15px;border:0;border-radius:12px;background:#f0d65c;color:#211c08;font-size:18px;font-weight:900}
+#message{min-height:22px;color:#ffe78a;font-size:13px;margin-top:9px}
+#game{display:none;position:fixed;inset:0;background:#7ca6a2}
+#world{width:100%;height:100%;display:block}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;text-shadow:0 2px 4px #000}
+.hud span{background:#101827bb;border:1px solid #ffffff55;padding:7px 10px;border-radius:9px;font-size:13px}
+#back{position:absolute;top:58px;right:10px;background:#182238dd;color:white;border:1px solid #fff8;border-radius:9px;padding:8px 10px}
+#tip{position:absolute;top:58px;left:10px;background:#182238cc;padding:7px 9px;border-radius:8px;font-size:11px}
+#mobileControls{position:absolute;left:12px;right:12px;bottom:15px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#dpad{display:grid;grid-template-columns:43px 43px 43px;grid-template-rows:43px 43px;gap:4px;pointer-events:auto}
+#dpad button,.act{background:#172238dd;color:white;border:1px solid #ffffff99;border-radius:12px;font-weight:800;min-width:43px;min-height:43px}
+#dpad button:nth-child(1){grid-column:2}#dpad button:nth-child(2){grid-column:1;grid-row:2}#dpad button:nth-child(3){grid-column:2;grid-row:2}#dpad button:nth-child(4){grid-column:3;grid-row:2}
+#actions{display:grid;grid-template-columns:repeat(2,66px);gap:7px;pointer-events:auto}
+.act{min-height:48px;background:#553d79e8;font-size:13px}
+#toast{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#121827dd;border:1px solid #fff8;padding:9px 13px;border-radius:10px;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
+@media(min-width:700px){#actions{grid-template-columns:repeat(2,78px)}.act{min-height:54px}}
+</style>
+</head>
+<body>
+<section id="selectScreen">
+ <div class="panel">
+  <h1>JOJO：杜王町漫遊</h1>
+  <p class="sub">手機操作測試版｜先選角色，再進入杜王町！</p>
+  <div id="roster">
+   <button class="char selected" data-name="空條承太郎" data-color="#4775d1"><span class="avatar" style="background:#8eb7ff">承</span><span>空條承太郎<small>白金之星・時停</small></span></button>
+   <button class="char" data-name="喬瑟夫" data-color="#b58b45"><span class="avatar" style="background:#f0ca79">喬</span><span>喬瑟夫<small>波紋・隱者之紫</small></span></button>
+   <button class="char" data-name="花京院" data-color="#278c76"><span class="avatar" style="background:#7be0c2">花</span><span>花京院<small>綠寶石水花</small></span></button>
+   <button class="char" data-name="波魯納雷夫" data-color="#b7b9c9"><span class="avatar" style="background:#e7e8f4">波</span><span>波魯納雷夫<small>銀色戰車</small></span></button>
+   <button class="char" data-name="阿布德爾" data-color="#b84b38"><span class="avatar" style="background:#f39b82">阿</span><span>阿布德爾<small>魔術師之紅</small></span></button>
+   <button class="char" data-name="東方仗助" data-color="#2788bd"><span class="avatar" style="background:#86d6ff">仗</span><span>東方仗助<small>瘋狂鑽石</small></span></button>
+   <button class="char" data-name="DIO" data-color="#b58b27"><span class="avatar" style="background:#f1d36e">D</span><span>DIO<small>世界・時停</small></span></button>
+   <button class="char" data-name="喬魯諾" data-color="#c6a53b"><span class="avatar" style="background:#f3dc82">喬</span><span>喬魯諾<small>黃金體驗</small></span></button>
+  </div>
+  <button id="enter">進入杜王町</button>
+  <div id="message">目前選擇：空條承太郎</div>
+ </div>
+</section>
+<section id="game">
+ <canvas id="world"></canvas>
+ <div class="hud"><span id="playerLabel">空條承太郎</span><span>杜王町・自由探索</span></div>
+ <div id="tip">左側移動｜右側攻擊與替身技能</div>
+ <button id="back">返回選角</button>
+ <div id="toast"></div>
+ <div id="mobileControls">
+  <div id="dpad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
+  <div id="actions"><button class="act" id="attack">普通攻擊</button><button class="act" id="summon">替身召喚</button><button class="act" id="skill1">技能 I</button><button class="act" id="skill2">技能 II</button></div>
+ </div>
+</section>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const selectScreen=$('selectScreen'),game=$('game'),canvas=$('world'),ctx=canvas.getContext('2d');
+ let chosen='空條承太郎',color='#4775d1',active=false,raf=0,last=0,toastTimer=0;
+ const keys={up:false,down:false,left:false,right:false};
+ const player={x:0,y:0,r:15,dirX:0,dirY:-1};
+ let people=[],buildings=[],standOn=false,attackFlash=0,freeze=0;
+ const chars=[...document.querySelectorAll('.char')];
+ chars.forEach(btn=>btn.addEventListener('click',()=>{
+   chosen=btn.dataset.name;color=btn.dataset.color;
+   chars.forEach(x=>x.classList.toggle('selected',x===btn));
+   $('message').textContent='目前選擇：'+chosen;
+ }));
+ function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*d);canvas.height=Math.floor(innerHeight*d);ctx.setTransform(d,0,0,d,0,0);}
+ addEventListener('resize',resize);
+ function enter(){
+   selectScreen.style.display='none';game.style.display='block';resize();
+   player.x=0;player.y=0;standOn=false;freeze=0;
+   people=[];for(let i=0;i<13;i++)people.push({x:(Math.random()-.5)*480,y:(Math.random()-.5)*650,r:11,color:['#e3a36e','#7fc1a6','#c4a0d8','#e5d27d'][i%4],stun:0});
+   buildings=[];
+   for(let y=-520;y<600;y+=150){buildings.push({x:-255,y,w:100,h:92,c:'#d7b58f'},{x:155,y:y+55,w:105,h:100,c:'#d6c9a5'});}
+   $('playerLabel').textContent=chosen;active=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+ }
+ function showToast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1200);}
+ function worldPoint(x,y){return {x:innerWidth/2+(x-player.x),y:innerHeight/2+(y-player.y)};}
+ function drawPerson(p,isPlayer=false){
+   const q=worldPoint(p.x,p.y);
+   ctx.save();ctx.translate(q.x,q.y);
+   ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(0,12,13,5,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=isPlayer?color:p.color;ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=isPlayer?'#f7e6c9':'#f3c9a5';ctx.beginPath();ctx.arc(0,-p.r*.7,p.r*.48,0,Math.PI*2);ctx.fill();
+   if(isPlayer){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,p.r+4,0,Math.PI*2);ctx.stroke();}
+   if(p.stun>0){ctx.fillStyle='#fff2a0';ctx.font='bold 16px sans-serif';ctx.fillText('✦',-5,-25);}
+   ctx.restore();
+ }
+ function render(t){
+   const w=innerWidth,h=innerHeight;
+   ctx.clearRect(0,0,w,h);ctx.fillStyle='#80a99a';ctx.fillRect(0,0,w,h);
+   // street grid and sidewalks
+   ctx.fillStyle='#555c68';ctx.fillRect(w/2-95,0,190,h);
+   ctx.fillStyle='#d6d0b7';ctx.fillRect(w/2-108,0,13,h);ctx.fillRect(w/2+95,0,13,h);
+   ctx.strokeStyle='#e8dfaa';ctx.lineWidth=3;ctx.setLineDash([24,25]);ctx.beginPath();ctx.moveTo(w/2,h/2-500);ctx.lineTo(w/2,h/2+500);ctx.stroke();ctx.setLineDash([]);
+   buildings.forEach(b=>{const q=worldPoint(b.x,b.y);ctx.fillStyle=b.c;ctx.fillRect(q.x-b.w/2,q.y-b.h/2,b.w,b.h);ctx.strokeStyle='#695b50';ctx.strokeRect(q.x-b.w/2,q.y-b.h/2,b.w,b.h);ctx.fillStyle='#6c9fb5';for(let i=0;i<3;i++)ctx.fillRect(q.x-b.w/2+12+i*26,q.y-b.h/2+18,14,18);});
+   people.forEach(p=>drawPerson(p));
+   if(standOn){const s={x:player.x+player.dirX*28,y:player.y+player.dirY*28,r:14,color:'#9b70d1',stun:0};drawPerson(s);}
+   drawPerson(player,true);
+   // white aiming reticle
+   const ax=w/2+player.dirX*62,ay=h/2+player.dirY*62;
+   ctx.strokeStyle='white';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ax,ay,15,0,Math.PI*2);ctx.moveTo(ax-22,ay);ctx.lineTo(ax-9,ay);ctx.moveTo(ax+9,ay);ctx.lineTo(ax+22,ay);ctx.moveTo(ax,ay-22);ctx.lineTo(ax,ay-9);ctx.moveTo(ax,ay+9);ctx.lineTo(ax,ay+22);ctx.stroke();
+   if(attackFlash>0){ctx.strokeStyle='#fff7b0';ctx.lineWidth=5;ctx.beginPath();ctx.arc(ax,ay,30,0,Math.PI*2);ctx.stroke();}
+   ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.fillText('路人：'+people.length,w-90,innerHeight-85);
+ }
+ function loop(t){if(!active)return;let dt=Math.min((t-last)/1000,.04);last=t;
+   if(!freeze){let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
+    if(dx||dy){let l=Math.hypot(dx,dy);dx/=l;dy/=l;player.x+=dx*190*dt;player.y+=dy*190*dt;player.dirX=dx;player.dirY=dy;}
+   }else{freeze-=dt;if(freeze<0)freeze=0;}
+   people.forEach(p=>{if(p.stun>0)p.stun-=dt;});if(attackFlash>0)attackFlash-=dt;
+   render(t);raf=requestAnimationFrame(loop);
+ }
+ function hit(){attackFlash=.2;let count=0;people.forEach(p=>{let d=Math.hypot(p.x-player.x,p.y-player.y);if(d<85){p.x+=player.dirX*45;p.y+=player.dirY*45;p.stun=1.2;count++;}});showToast(count?'替身攻擊！附近路人被擊退':'揮空了！靠近路人再試試');}
+ $('enter').addEventListener('click',enter);
+ $('back').addEventListener('click',()=>{active=false;cancelAnimationFrame(raf);game.style.display='none';selectScreen.style.display='flex';});
+ $('attack').addEventListener('click',hit);
+ $('summon').addEventListener('click',()=>{standOn=!standOn;showToast(standOn?'替身已召喚！':'替身已收回');});
+ $('skill1').addEventListener('click',()=>{if(chosen==='空條承太郎'||chosen==='DIO'){freeze=2.5;showToast('時間暫停！');}else{hit();showToast(chosen+' 發動技能 I！');}});
+ $('skill2').addEventListener('click',()=>{hit();showToast(chosen+' 發動技能 II！');});
+ document.querySelectorAll('[data-dir]').forEach(b=>{
+  const d=b.dataset.dir;const on=e=>{e.preventDefault();keys[d]=true;};const off=e=>{e.preventDefault();keys[d]=false;};
+  b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));
+ });
+ document.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])keys[map[e.key]]=true;if(e.key===' '){e.preventDefault();hit();}});
+ document.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])keys[map[e.key]]=false;});
+})();
+</script>
+</body></html>
